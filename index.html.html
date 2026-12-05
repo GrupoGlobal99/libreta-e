@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1c33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Libreta E">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Libreta E - Test y repaso</title>
+<style>
+:root{
+  --bg:#eef1f6; --card:#fff; --ink:#111823; --muted:#5d6878; --line:#dbe1ea;
+  --navy:#0f1c33; --navy2:#1b2d4f; --blue:#2a63b5; --green:#127a4a; --greenbg:#e6f6ec;
+  --red:#a82424; --redbg:#fbeaea; --amber:#a86300; --amberbg:#fdf3e3;
+  --safe:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  padding-bottom:calc(74px + var(--safe));
+}
+header{
+  position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;
+  padding:10px 14px 9px;box-shadow:0 2px 12px rgba(6,14,30,.28);
+  padding-top:calc(10px + env(safe-area-inset-top,0px));
+}
+.hrow{display:flex;align-items:center;gap:10px}
+.htitle{font-size:15px;font-weight:800;letter-spacing:.6px;line-height:1.1}
+.hsub{font-size:11px;color:#9fb0ca;margin-top:2px}
+.hprog{margin-left:auto;text-align:right;font-size:11px;color:#c7d2e4;white-space:nowrap}
+.hprog b{display:block;font-size:17px;color:#fff;line-height:1}
+.track{height:6px;background:#26395e;border-radius:99px;overflow:hidden;margin-top:9px}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#37b57c,#8ee0b4);border-radius:99px;transition:width .25s}
+main{max-width:720px;margin:0 auto;padding:14px 12px 8px}
+.view{display:none}
+.view.on{display:block;animation:fade .18s ease-out}
+@keyframes fade{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+.card h2{font-size:16px;margin:0 0 4px}
+.lead{color:var(--muted);font-size:13px;margin:0 0 12px}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
+  padding:3px 8px;border-radius:99px;background:#e9eef6;color:#38465c;margin-bottom:8px}
+.qtext{font-size:18px;font-weight:700;line-height:1.35;margin:0 0 14px}
+
+.opts{display:grid;gap:9px;margin:0 0 12px}
+.opt{
+  width:100%;text-align:left;font:inherit;font-size:15.5px;line-height:1.35;
+  min-height:52px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);
+  background:#fbfcfe;color:var(--ink);cursor:pointer;transition:background .12s,border-color .12s;
+  display:flex;gap:10px;align-items:center;
+}
+.opt:active{transform:scale(.995)}
+.opt .k{flex:0 0 24px;height:24px;border-radius:50%;background:#e7edf6;color:#33415a;
+  font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.opt.ok{background:var(--greenbg);border-color:#8fd0aa}
+.opt.ok .k{background:#127a4a;color:#fff}
+.opt.bad{background:var(--redbg);border-color:#e2a5a5}
+.opt.bad .k{background:#a82424;color:#fff}
+.opt[disabled]{cursor:default;opacity:1}
+
+.fb{border-radius:12px;padding:11px 13px;font-size:14px;margin:0 0 12px;display:none}
+.fb.on{display:block}
+.fb.good{background:var(--greenbg);border-left:4px solid var(--green)}
+.fb.bad{background:var(--redbg);border-left:4px solid var(--red)}
+.fb b{display:block;margin-bottom:3px}
+.fb small{color:var(--muted);display:block;margin-top:6px;font-size:12.5px}
+
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{
+  font:inherit;font-size:14.5px;font-weight:700;min-height:46px;padding:10px 14px;border-radius:11px;
+  border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;flex:1 1 auto;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.ghost{background:#f4f7fb}
+.btn.danger{background:#fff;border-color:#e0b4b4;color:var(--red)}
+.btn:disabled{opacity:.45}
+.btn.wide{flex-basis:100%}
+
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;font:inherit;font-size:12.5px;font-weight:700;padding:8px 12px;border-radius:99px;
+  border:1px solid var(--line);background:#fff;color:#3a475c;cursor:pointer;white-space:nowrap;
+}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+
+.mini{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);margin:-4px 0 12px}
+.mini b{color:var(--ink)}
+
+.fcard{border:1px solid var(--line);border-radius:13px;background:#fff;padding:13px;margin-bottom:10px}
+.fcard .fq{font-weight:700;font-size:15.5px;line-height:1.35}
+.fcard .fa{display:none;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);
+  font-size:15px;color:#1d3a63;line-height:1.4}
+.fcard.open .fa{display:block}
+.fcard .fops{display:flex;gap:8px;margin-top:11px}
+.fcard .fops .btn{min-height:40px;font-size:13.5px;padding:8px 10px;flex:1}
+
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -2px}
+th,td{text-align:left;padding:8px 7px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);white-space:nowrap}
+td b{color:var(--navy)}
+.note{border-left:4px solid var(--amber);background:var(--amberbg);padding:10px 12px;border-radius:9px;font-size:13.5px;margin:0 0 12px}
+.note.ok{border-color:var(--green);background:var(--greenbg)}
+.note.bad{border-color:var(--red);background:var(--redbg)}
+
+.tabs{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:#fff;
+  border-top:1px solid var(--line);padding:6px 4px calc(6px + var(--safe));
+  box-shadow:0 -6px 18px rgba(12,22,40,.07);
+}
+.tab{flex:1;background:none;border:0;font:inherit;font-size:10.5px;font-weight:700;color:#7b879a;
+  padding:5px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1.1}
+.tab .ic{font-size:19px;line-height:1}
+.tab.on{color:var(--navy)}
+.tab.on .ic{transform:translateY(-1px)}
+
+.empty{text-align:center;padding:26px 12px;color:var(--muted);font-size:14px}
+.empty .big{font-size:34px;display:block;margin-bottom:8px}
+footer{max-width:720px;margin:0 auto;padding:4px 14px 20px;color:#7b879a;font-size:11.5px;text-align:center}
+
+@media (min-width:620px){
+  .opts{grid-template-columns:1fr 1fr}
+  .opt.wide{grid-column:1/-1}
+  nav.tabs{max-width:720px;margin:0 auto;border-radius:16px 16px 0 0;border:1px solid var(--line);border-bottom:0}
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0b1220;--card:#141d2e;--ink:#e7ecf5;--muted:#93a1b8;--line:#25324a;--navy:#0d1730;--navy2:#16253f}
+  body{background:var(--bg)}
+  .opt{background:#1a2538;border-color:#2b3a55}
+  .opt .k{background:#25344d;color:#cfd9ea}
+  .chip{background:#182337;border-color:#2b3a55;color:#c6d2e6}
+  .chip.on{background:#2a63b5;border-color:#2a63b5}
+  .btn{background:#1a2538;border-color:#2b3a55;color:#e7ecf5}
+  .btn.ghost{background:#16202f}
+  .btn.primary{background:#2a63b5;border-color:#2a63b5}
+  .tabs{background:#101a2b;border-color:#25324a}
+  .tab.on{color:#eaf0fa}
+  .tag{background:#22304a;color:#c9d6ea}
+  .fcard{background:var(--card)}
+  .fcard .fa{color:#a8c6ee}
+  .fb.good{background:#12301f}
+  .fb.bad{background:#331717}
+  .note{background:#2a2113}
+  .note.ok{background:#11291c}
+  .note.bad{background:#2e1414}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hrow">
+    <div>
+      <div class="htitle">LIBRETA E · TEST</div>
+      <div class="hsub">Hugo Garces · examen 7/1/2027</div>
+    </div>
+    <div class="hprog"><b id="pNum">0/0</b><span id="pPct">0%</span></div>
+  </div>
+  <div class="track"><div class="fill" id="pFill"></div></div>
+</header>
+
+<main>
+
+<!-- ========== TEST ========== -->
+<section class="view on" id="v-test">
+  <div class="chips" id="grpChips"></div>
+
+  <div id="testBox">
+    <div class="card">
+      <span class="tag" id="qGroup">—</span>
+      <p class="qtext" id="qText">Cargando…</p>
+      <div class="opts" id="qOpts"></div>
+      <div class="fb" id="qFb"></div>
+      <div class="row">
+        <button class="btn ghost" id="btnKnow">Ya me la sé</button>
+        <button class="btn ghost" id="btnSpeak">🔊 Leer</button>
+        <button class="btn primary" id="btnNext" style="display:none">Siguiente ➜</button>
+      </div>
+    </div>
+    <div class="mini"><span>En este grupo: <b id="mLeft">0</b> pendientes</span><span>Sesión: <b id="mScore">0 ✓ / 0 ✗</b></span></div>
+  </div>
+
+  <div class="card" id="doneBox" style="display:none">
+    <div class="empty">
+      <span class="big">🎉</span>
+      <b>No queda ninguna pendiente en este filtro.</b>
+      <p class="lead" style="margin-top:8px">Probá con otro grupo, o mirá las que ya diste por sabidas abajo en “Tarjetas”.</p>
+      <button class="btn" id="btnSeeAll" style="margin-top:6px">Repasar igual todas</button>
+    </div>
+  </div>
+</section>
+
+<!-- ========== TARJETAS ========== -->
+<section class="view" id="v-cards">
+  <div class="card">
+    <h2>Tarjetas</h2>
+    <p class="lead">Tocá una tarjeta para ver la respuesta. Si ya la sabés, marcala y desaparece de la lista.</p>
+    <div class="chips" id="cardChips"></div>
+    <div class="row">
+      <button class="btn ghost" id="btnOnlyPending">Solo pendientes: sí</button>
+      <button class="btn ghost" id="btnExpandAll">Mostrar respuestas</button>
+    </div>
+  </div>
+  <div id="cardsList"></div>
+</section>
+
+<!-- ========== NÚMEROS ========== -->
+<section class="view" id="v-nums">
+  <div class="card">
+    <h2>Los números que se preguntan</h2>
+    <p class="lead">Si te sabés esta tabla, tenés media prueba adentro.</p>
+    <div class="tbl">
+      <table>
+        <tr><th>Dato</th><th>Valor</th></tr>
+        <tr><td>Alcohol en transporte de pasajeros, carga &gt;3.500 kg y peligrosas</td><td><b>0,00 g/l</b></td></tr>
+        <tr><td>Velocidad máxima zona urbana</td><td><b>45 km/h</b></td></tr>
+        <tr><td>Velocidad máxima en rutas nacionales</td><td><b>90 km/h</b></td></tr>
+        <tr><td>Separación al adelantar un ciclista</td><td><b>1,5 m</b></td></tr>
+        <tr><td>Profundidad mínima del dibujo del neumático</td><td><b>1,6 mm</b></td></tr>
+        <tr><td>Peso bruto total máximo</td><td><b>45 t</b></td></tr>
+        <tr><td>Ancho máximo / alto máximo camión</td><td><b>2,6 m / 4,3 m</b></td></tr>
+        <tr><td>Alto máximo ómnibus de larga distancia</td><td><b>4,1 m</b></td></tr>
+        <tr><td>Largo tractor + semirremolque</td><td><b>18,6 m</b></td></tr>
+        <tr><td>Largo con semirremolque y remolque</td><td><b>20,5 m</b></td></tr>
+        <tr><td>Balizas: carretera / zona urbana</td><td><b>50 m / 15 m</b></td></tr>
+        <tr><td>Cuánto pueden sobresalir los espejos</td><td><b>15 cm</b></td></tr>
+        <tr><td>Jornada máxima</td><td><b>9 h día / 48 h semana</b></td></tr>
+        <tr><td>Descanso diario mínimo</td><td><b>10 h</b></td></tr>
+        <tr><td>Máximo sin pausa</td><td><b>4 h</b> (pausa a las 5 h continuas)</td></tr>
+        <tr><td>Cartel trasero de velocidad</td><td><b>90 km/h</b> pasajeros · <b>80 km/h</b> carga</td></tr>
+        <tr><td>Panel de mercancías peligrosas</td><td><b>350 × 140 mm</b>, borde 10 mm, números 65 mm</td></tr>
+        <tr><td>Suspensión por alcohol (1ª vez)</td><td><b>6 meses a 1 año</b></td></tr>
+        <tr><td>Reincidencia por alcohol</td><td><b>hasta 2 años</b></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ========== GUÍA ========== -->
+<section class="view" id="v-guia">
+  <div class="card">
+    <h2>Cómo usarlo en el celular</h2>
+    <p class="lead">Es un solo archivo, sin internet. Se abre con Chrome o Safari.</p>
+    <div class="tbl">
+      <table>
+        <tr><th>Paso</th><th>Qué hacer</th></tr>
+        <tr><td>1</td><td>Mandate el archivo <b>Test-Libreta-E.html</b> por WhatsApp o correo.</td></tr>
+        <tr><td>2</td><td>Abrilo desde el chat y elegí <b>Chrome</b> (Android) o <b>Safari</b> (iPhone).</td></tr>
+        <tr><td>3</td><td>En el menú del navegador: <b>“Agregar a pantalla de inicio”</b>. Te queda como una app.</td></tr>
+      </table>
+    </div>
+    <div class="note ok">Lo que marcás como “me la sé” se guarda en el propio teléfono. Si cambiás de celular, no se pasa: se empieza de nuevo.</div>
+  </div>
+
+  <div class="card">
+    <h2>Tu trámite</h2>
+    <div class="tbl">
+      <table>
+        <tr><th>Qué</th><th>Cuándo / dónde</th></tr>
+        <tr><td>Examen teórico E</td><td><b>7/1/2027</b></td></tr>
+        <tr><td>Cita UAT (alta permisionario)</td><td><b>9/12/2026, 10:20</b> · Campisteguy 2872</td></tr>
+        <tr><td>Plazo del alta</td><td>vence <b>26/2/2027</b></td></tr>
+        <tr><td>Agenda examen médico</td><td>todos los días 8:00 · 1950 4000 op. 2</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Para seguir leyendo</h2>
+    <p class="lead">La guía completa con requisitos, empresa y papeles está en el otro archivo.</p>
+    <div class="row">
+      <a class="btn primary wide" href="Guia-Permisionario-Hugo-Garces.html" style="text-decoration:none">Abrir la guía completa</a>
+      <a class="btn" href="manual_profesional.pdf" target="_blank" rel="noopener" style="text-decoration:none">Manual profesional</a>
+      <a class="btn" href="complementoE.pdf" target="_blank" rel="noopener" style="text-decoration:none">Complemento E</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Progreso</h2>
+    <p class="lead" id="resetInfo">—</p>
+    <div class="row">
+      <button class="btn danger wide" id="btnReset">Borrar todo y empezar de cero</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>Hecho para estudiar la categoría E · datos guardados solo en este dispositivo</footer>
+
+<nav class="tabs">
+  <button class="tab on" data-v="v-test"><span class="ic">✅</span>Test</button>
+  <button class="tab" data-v="v-cards"><span class="ic">🃏</span>Tarjetas</button>
+  <button class="tab" data-v="v-nums"><span class="ic">🔢</span>Números</button>
+  <button class="tab" data-v="v-guia"><span class="ic">📘</span>Guía</button>
+</nav>
+
+<script>
+/* ============================================================
+   1. BANCO DE PREGUNTAS
+   ============================================================ */
+
+/* --- Direcciones (se preguntan con opciones sacadas de la misma lista) --- */
+var DIRS = [
+ {g:"Terminales", n:"Terminal Tres Cruces", a:"Bv. Artigas y Salvador Ferrer Serra"},
+ {g:"Terminales", n:"Terminal Río Branco", a:"Galicia y Río Branco"},
+ {g:"Terminales", n:"Terminal de Pasajeros del Puerto", a:"Yacaré y Rambla 25 de Agosto de 1825"},
+ {g:"Terminales", n:"Aeropuerto de Carrasco (vías más directas)", a:"Camino Carrasco y Av. Italia, o el Anillo Perimetral"},
+
+ {g:"Hospitales", n:"Hospital Italiano", a:"Jorge Canning y Bv. Artigas"},
+ {g:"Hospitales", n:"Hospital Español", a:"Av. Gral. Garibaldi y Pando"},
+ {g:"Hospitales", n:"Hospital de Clínicas", a:"Av. Italia y Las Heras"},
+ {g:"Hospitales", n:"Hospital Maciel", a:"25 de Mayo y Maciel"},
+ {g:"Hospitales", n:"Hospital Militar", a:"Av. 8 de Octubre y Mariano Moreno"},
+ {g:"Hospitales", n:"Sanatorio Banco de Seguros", a:"Av. José Pedro Varela y Bv. Battle y Ordóñez"},
+ {g:"Hospitales", n:"Hospital Pasteur", a:"Larravide y Asilo"},
+ {g:"Hospitales", n:"Hospital Piñeyro del Campo", a:"Larravide y Morelli"},
+ {g:"Hospitales", n:"Hospital Pereyra Rossell", a:"Bv. Artigas y Francisco Canaro"},
+ {g:"Hospitales", n:"Hospital Saint Bois", a:"Cno. Colman y Guañanahy"},
+ {g:"Hospitales", n:"Hospital Vilardebó", a:"Av. Millán y Santa Fé"},
+ {g:"Hospitales", n:"Hospital Policial", a:"Bv. Battle y Ordóñez y José Pedro Varela"},
+
+ {g:"Seccionales", n:"Jefatura de Policía", a:"San José y Yi"},
+ {g:"Seccionales", n:"Comisaría de la Mujer", a:"San José y Paraguay"},
+ {g:"Seccionales", n:"Seccional 1ª", a:"25 de Mayo y Pérez Castellano"},
+ {g:"Seccionales", n:"Seccional 2ª", a:"Zelmar Michelini y Maldonado"},
+ {g:"Seccionales", n:"Seccional 3ª", a:"Paysandú y Yi"},
+ {g:"Seccionales", n:"Seccional 4ª", a:"Miguelete e Inca"},
+ {g:"Seccionales", n:"Seccional 5ª", a:"Joaquín de Salterain y Canelones"},
+ {g:"Seccionales", n:"Seccional 6ª", a:"Av. Agraciada y Coronel Tajes"},
+ {g:"Seccionales", n:"Seccional 7ª", a:"Félix Olmedo y Valentín Gómez"},
+ {g:"Seccionales", n:"Seccional 8ª", a:"Av. Millán y Molinos de Raffo"},
+ {g:"Seccionales", n:"Seccional 9ª", a:"Sambucetti y Av. Gral. Garibaldi"},
+ {g:"Seccionales", n:"Seccional 10ª", a:"Gabriel Pereira y Libertad"},
+ {g:"Seccionales", n:"Seccional 11ª", a:"Velsen y Santiago de Anca"},
+ {g:"Seccionales", n:"Seccional 12ª", a:"Av. Millán y Pierre Fossey"},
+ {g:"Seccionales", n:"Seccional 13ª", a:"Bv. Artigas y Cuñé"},
+ {g:"Seccionales", n:"Seccional 14ª", a:"Av. Italia y Almirón"},
+ {g:"Seccionales", n:"Seccional 15ª", a:"Av. 8 de Octubre y Gobernador de Viana"},
+ {g:"Seccionales", n:"Seccional 16ª", a:"Carreras Nacionales y Calamet"},
+ {g:"Seccionales", n:"Seccional 17ª", a:"Aparicio Saravia y Martirenó"},
+ {g:"Seccionales", n:"Seccional 18ª", a:"Giannino Castiglioni y Camino Repetto"},
+ {g:"Seccionales", n:"Seccional 19ª", a:"Av. Carlos María Ramírez y Carlos de la Vega"},
+ {g:"Seccionales", n:"Seccional 20ª", a:"Av. Luis Batlle Berres y La Balsa"},
+ {g:"Seccionales", n:"Seccional 21ª", a:"Albérico Passadore y Plaza Vidiella"},
+ {g:"Seccionales", n:"Seccional 22ª", a:"Camino Melilla y Peabody"},
+ {g:"Seccionales", n:"Seccional 23ª", a:"Av. Luis Batlle Berres y Camino del Fortín"},
+ {g:"Seccionales", n:"Seccional 24ª", a:"Prusia y Río de Janeiro"},
+ {g:"Seccionales", n:"Policía Nacional de Tránsito", a:"Camino Maldonado y Roma"}
+];
+
+/* --- Teoría: [grupo, pregunta, [opciones], índice correcto, explicación] --- */
+var T = [
+/* ALCOHOL */
+["Alcohol","¿Cuánto alcohol puede tener un conductor de taxi o de plataformas en sangre?",["0,00 g/l (alcohol cero)","0,3 g/l","0,5 g/l"],0,"Ley 18.191: alcohol cero para transporte de pasajeros en cualquier modalidad."],
+["Alcohol","¿Qué sanción tiene la primera falta por alcohol al volante en transporte de pasajeros?",["Suspensión de la licencia de 6 meses a 1 año y multa","Solo una multa económica","Suspensión de 15 días"],0,"Inhabilitación inmediata, multa y suspensión; la reincidencia puede llegar a 2 años."],
+["Alcohol","¿Cómo se detecta el alcohol en un control?",["Con espirometría (aire) o alcoholemia (sangre)","Solo con análisis de orina","Con un examen de reflejos"],0,"La espirometría es no invasiva; la alcoholemia se mide en gramos por litro de sangre."],
+["Alcohol","¿Se puede apurar la eliminación del alcohol tomando café o agua?",["No, el hígado lo elimina a su ritmo","Sí, con café bien cargado","Sí, tomando mucha agua"],0,"Nada acelera el metabolismo del alcohol: solo el tiempo."],
+["Alcohol","La regla de alcohol cero alcanza a…",["Transporte de pasajeros, carga de más de 3.500 kg y mercancías peligrosas","Solo a los taxis","Solo a los ómnibus"],0,"Incluye taxímetros, remises, ambulancias, escolares y plataformas."],
+["Alcohol","¿Qué pasa si el conductor se niega a soplar?",["Se considera falta y se aplica la sanción","No pasa nada","Se le permite volver a intentar después"],0,"Negarse al control equivale a dar positivo."],
+["Alcohol","Con alcohol en sangre, ¿la Intendencia puede retener el vehículo?",["Sí, además de suspender la licencia","No, solo multa","Solo si hay accidente"],0,"Hay inhabilitación inmediata y el vehículo puede ser retirado."],
+
+/* VELOCIDAD Y PRIORIDAD */
+["Velocidad","¿Cuál es la velocidad máxima en zona urbana?",["45 km/h","60 km/h","30 km/h"],0,"Regla general de la Ley 18.191 para zonas urbanas."],
+["Velocidad","¿Cuál es la velocidad máxima en rutas nacionales?",["90 km/h","110 km/h","80 km/h"],0,"90 km/h es el máximo general en rutas."],
+["Velocidad","¿Qué distancia lateral mínima hay que dejar al adelantar una bicicleta?",["1,5 metros","50 centímetros","3 metros"],0,"1,5 m de separación lateral, obligatorio."],
+["Velocidad","En una intersección sin señalizar, ¿quién tiene prioridad?",["El que viene por la derecha","El que viene por la izquierda","El más rápido"],0,"Regla general: prioridad del que llega por la derecha."],
+["Velocidad","En una rotonda, ¿quién tiene prioridad?",["El que ya circula dentro de la rotonda","El que entra","El vehículo más grande"],0,"Se cede el paso a quien ya está circulando."],
+["Velocidad","¿Cuál es la regla de distancia de seguimiento más segura?",["Dejar al menos 2 segundos respecto del de adelante","Ir a un auto de distancia","Pegarse para no perder el lugar"],0,"Los 2 segundos crecen con lluvia o de noche."],
+["Velocidad","Si un peatón cruza por la senda peatonal, el conductor…",["Debe detenerse y darle paso","Tiene prioridad por ser vehículo","Puede tocar bocina para que apure"],0,"El peatón tiene prioridad absoluta en la senda."],
+["Velocidad","¿Cuándo hay que usar luces bajas de día?",["Siempre en rutas y caminos","Nunca de día","Solo con niebla"],0,"En rutas nacionales es obligatorio circular con luces bajas."],
+
+/* SEÑALES Y MANIOBRAS */
+["Maniobras","Luz amarilla del semáforo: ¿qué corresponde?",["Detenerse si se puede hacer con seguridad","Acelerar para pasar","Seguir a la misma velocidad"],0,"Amarillo es prevención de rojo, no una invitación a acelerar."],
+["Maniobras","Para cambiar de carril hay que…",["Señalizar, mirar espejos y controlar el punto ciego","Solo mirar el espejo interior","Tocar bocina y cruzar"],0,"La señalización no da prioridad: hay que verificar."],
+["Maniobras","¿Por dónde se adelanta?",["Por la izquierda","Por la derecha","Por donde haya lugar"],0,"Excepción: si el de adelante va a girar a la izquierda."],
+["Maniobras","¿Dónde está prohibido adelantar?",["En curvas sin visibilidad, puentes y pasos a nivel","En avenidas","En calles de una sola mano"],0,"Solo con visibilidad y espacio libre."],
+["Maniobras","Estacionar en doble fila es…",["Una falta grave","Permitido si es por poco tiempo","Permitido con balizas"],0,"Obstruye la circulación y el paso de emergencias."],
+["Maniobras","El uso del cinturón de seguridad es…",["Obligatorio para todos los ocupantes","Solo para el conductor","Opcional en ciudad"],0,"Ley 19.061 y reglamentación departamental."],
+["Maniobras","Usar el celular en la mano mientras se conduce…",["Está prohibido y es falta","Se permite en zonas tranquilas","Se permite si se habla rápido"],0,"Solo con manos libres y sin manipularlo."],
+["Maniobras","Antes de abrir la puerta para bajar…",["Hay que mirar el espejo y el tráfico que viene","Se abre directo","Se toca bocina"],0,"Evita el golpe a ciclistas y motos."],
+
+/* EMERGENCIAS */
+["Emergencias","Si viene una ambulancia con sirena y luces…",["Hay que arrimarse al borde y detenerse sin bloquear la intersección","Seguirle el ritmo","Frenar en medio de la calle"],0,"Prioridad absoluta: despejar el paso."],
+["Emergencias","¿Se puede ir pegado atrás de una ambulancia?",["No, está prohibido","Sí, para ganar tiempo","Sí, si va rápido"],0,"Es una falta y es peligroso."],
+["Emergencias","Animales sueltos en la vía: lo correcto es…",["Bajar la velocidad y estar listo para detenerse","Tocar bocina y seguir","Acelerar para pasar antes"],0,"El riesgo crece de noche y en zonas rurales."],
+["Emergencias","¿Se puede llevar gente en la caja de un camión?",["No, está prohibido salvo excepciones reglamentadas","Sí, si van sentados","Sí, de día"],0,"Ley 19.061 art. 14."],
+["Emergencias","Al entrar a un carril de aceleración sin espacio…",["Hay que detenerse al inicio del carril y esperar","Meterse igual","Tocar bocina"],0,"No se irrumpe en la vía principal."],
+["Emergencias","Si se pincha una cubierta a alta velocidad…",["Se sujeta el volante firme y se desacelera sin frenar de golpe","Se frena a fondo","Se gira el volante"],0,"Frenar brusco puede hacer perder el control."],
+
+/* FATIGA */
+["Fatiga","Si aparece somnolencia, lo correcto es…",["Detenerse en un lugar seguro y dormir","Tomar café y seguir","Abrir la ventana"],0,"La única solución real es descansar."],
+["Fatiga","La fatiga (cansancio físico y mental) se combate con…",["Parar, beber agua y caminar un poco","Subir el volumen de la radio","Masticar chicle"],0,"Ninguna distracción reemplaza el descanso."],
+["Fatiga","¿Qué señal delata somnolencia al volante?",["Bostezos, párpados pesados y cabeceos","Ver bien la ruta","Tener hambre"],0,"Son señales de alarma: hay que parar."],
+["Fatiga","¿Qué provoca fatiga más rápido?",["Manejar de noche, comer mucho o pasar horas sin pausa","Manejar de día en ciudad","Escuchar música"],0,"Horarios irregulares y monotonía también influyen."],
+
+/* CARGAS */
+["Cargas","¿Cuál es el peso bruto total máximo?",["45 toneladas","30 toneladas","60 toneladas"],0,"Peso bruto total del vehículo o tren."],
+["Cargas","¿Cuánto pueden sobresalir los espejos en camiones y ómnibus?",["15 cm","5 cm","50 cm"],0,"Uno a cada lado de la carrocería."],
+["Cargas","Las balizas se colocan a…",["50 m en carretera y 15 m en zona urbana","100 m y 30 m","30 m y 10 m"],0,"Dos balizas, visibles a distancia."],
+["Cargas","¿Cómo se estiba la carga?",["Lo más pesado abajo y centrado","Lo más pesado arriba","Todo adelante"],0,"Nunca carga pesada sobre liviana."],
+["Cargas","Se prohíbe juntar cargas incompatibles, por ejemplo…",["Mercancías peligrosas con alimentos","Cajas con bolsas","Todo lo que sea sólido"],0,"También húmedas con sensibles y odorantes con las que absorben olor."],
+["Cargas","Marcha atrás con remolque: para llevar la cola a la izquierda…",["Se gira el volante hacia la derecha","Se gira hacia la izquierda","Se frena y se empuja"],0,"La cola va al lado contrario del volante."],
+["Cargas","¿Qué debe cumplir la quinta rueda al enganchar?",["Quedar 1 o 2 cm por debajo de la placa","Quedar 10 cm arriba","No importa"],0,"Después van mangueras, patas, freno y luces."],
+["Cargas","La carga no puede…",["Tapar luces, patentes ni la visibilidad","Sobresalir del ancho","Ser más liviana que el vehículo"],0,"No puede arrastrar ni afectar la estabilidad."],
+
+/* MANTENIMIENTO */
+["Mantenimiento","¿Profundidad mínima del dibujo del neumático?",["1,6 mm","0,8 mm","3 mm"],0,"Durante toda la vida útil del neumático."],
+["Mantenimiento","La presión de los neumáticos se controla…",["En frío, cada 15 días","En caliente, una vez al año","Solo en la ITV"],0,"En caliente la medición da falsa."],
+["Mantenimiento","El aceite se controla con…",["Motor frío y el vehículo en llano","Motor caliente y en marcha","El motor encendido"],0,"Así la varilla mide de verdad."],
+["Mantenimiento","¿Se puede abrir el tapón del refrigerante con el motor caliente?",["No, nunca: hay riesgo de quemadura","Sí, con un trapo","Sí, si está en mínimo"],0,"El sistema está a presión."],
+["Mantenimiento","La zona roja del tacómetro indica…",["Riesgo de daño al motor y más consumo","El mejor rendimiento","Que falta aceite"],0,"La zona verde es la de mejor consumo."],
+["Mantenimiento","La ITV (inspección técnica) es…",["Obligatoria según la periodicidad que fije la autoridad","Opcional","Solo para autos viejos"],0,"Ley 18.191 art. 56."],
+["Mantenimiento","¿En qué vehículos es obligatorio el tacógrafo?",["En los de más de 18 asientos","En todos los autos","Solo en camiones"],0,"Discos de 24 h; se conservan 3 meses; revisión cada 6 meses."],
+["Mantenimiento","Los remolques de hasta 3.500 kg usan…",["Freno de inercia","Freno hidráulico","Ningún freno"],0,"Regla del manual para remolques livianos."],
+["Mantenimiento","Antes de arrancar conviene…",["Rodear el vehículo y revisar luces, aceite y cubiertas","Arrancar y salir","Solo mirar el tablero"],0,"La revisión previa evita la mayoría de las fallas."],
+
+/* EFECTO TIJERA */
+["Tijera","El efecto tijera aparece cuando…",["Las fuerzas superan la adherencia del vehículo","El camión va vacío","Se frena suave"],0,"El semirremolque tiene más fuerza de frenado que el tractor."],
+["Tijera","Para evitarlo, ¿qué se frena primero?",["El remolque","El tractor","Los dos a la vez siempre"],0,"Clave del manual: frenar primero el remolque."],
+["Tijera","Si el efecto tijera ya empezó…",["No se frena ni se desembraga: se acelera con un cambio que dé fuerza","Se frena a fondo","Se salta del vehículo"],0,"Frenar o desembragar lo empeora."],
+["Tijera","Una causa frecuente es…",["Carga mal distribuida y frenada brusca","Ir despacio","Usar balizas"],0,"También pavimento deslizante y velocidad en curva."],
+
+/* MERCANCÍAS PELIGROSAS */
+["Mercancías","¿Cuántas clases de mercancías peligrosas hay?",["9","5","12"],0,"De explosivos (1) a diversas (9)."],
+["Mercancías","¿Se pueden llevar mercancías peligrosas en un ómnibus de pasajeros?",["No, está prohibido","Sí, si van en el baúl","Sí, cantidades chicas"],0,"Tampoco se llevan viajeros en la unidad que las transporta."],
+["Mercancías","El panel naranja de seguridad mide como mínimo…",["350 × 140 mm con borde negro de 10 mm","200 × 100 mm","500 × 500 mm"],0,"Números de 65 mm de altura."],
+["Mercancías","Documentación obligatoria para mercancías peligrosas:",["Carta de porte, instrucciones escritas y Certificado de Aptitud Técnica","Solo la libreta de conducir","Nada especial"],0,"Además, formación específica del conductor."],
+["Mercancías","Ante un accidente con mercancías peligrosas, el conductor…",["Avisa a la autoridad y no carga ni transborda","Transborda la carga","Se retira sin avisar"],0,"Informa lugar, clase y cantidad."],
+["Mercancías","Los vehículos con explosivos o inflamables…",["No pueden remolcar acoplado","Pueden remolcar uno","Pueden remolcar dos"],0,"Restricción del manual."],
+
+/* ÓMNIBUS Y ESCOLAR */
+["Ómnibus","El cinturón en ómnibus es obligatorio en…",["Media y larga distancia y servicios ocasionales","Ningún servicio","Solo el asiento del conductor"],0,"Ley 19.061."],
+["Ómnibus","En la parada, el ómnibus debe…",["Detenerse lo más cerca posible del cordón","Quedarse en la segunda fila","Parar en cualquier lado"],0,"Y no arrancar hasta que todos suban y bajen."],
+["Ómnibus","¿Cuándo puede arrancar el ómnibus?",["Cuando terminaron de subir y bajar y se cerraron las puertas","Cuando toca bocina","Apenas abre la puerta"],0,"Seguridad de los pasajeros."],
+["Escolar","En transporte escolar, el ascenso y descenso se hace…",["Siempre sobre la acera","En la calle, junto a la puerta","Donde pare el auto"],0,"Si hay que cruzar, guía el acompañante."],
+["Escolar","Los cinturones del transporte escolar son…",["De tres puntas en todos los asientos","Solo adelante","No son obligatorios"],0,"Decreto 206/2010."],
+["Escolar","En un escolar está prohibido…",["Fumar y conversar con los pasajeros (salvo por seguridad)","Escuchar radio","Usar el aire acondicionado"],0,"También las palabras o gestos inconvenientes son falta grave."],
+
+/* JORNADA Y LIBRETA */
+["Jornada","¿Cuántas horas por día puede conducir como máximo?",["9 horas por día y 48 por semana","12 horas por día","6 horas por día"],0,"Con pausa después de 5 h continuas y descanso diario de 10 h."],
+["Jornada","¿Cuántas horas de descanso diario como mínimo?",["10 horas","8 horas","6 horas"],0,"Ley 16.039."],
+["Jornada","El cartel trasero de velocidad dice…",["90 km/h para pasajeros y 80 km/h para carga","100 y 90","80 y 70"],0,"Inscripción retrorreflectante obligatoria."],
+["Libreta","La categoría E habilita a conducir…",["Taxímetros y vehículos de hasta 9 pasajeros con remolque, hasta 4.000 kg","Camiones de 45 t","Ómnibus de larga distancia"],0,"Es la categoría profesional de transporte de pasajeros."],
+["Libreta","¿Qué edad mínima se pide para la categoría E?",["21 años","18 años","25 años"],0,"Con antigüedad previa en otra categoría."],
+["Libreta","¿Cuánta antigüedad con licencia vigente se pide para la E?",["2 años","5 años","1 año"],0,"No se cuenta la antigüedad de la categoría G."],
+["Libreta","El permiso de permisionario que otorga la Intendencia es…",["Precario y revocable","Definitivo","Transferible a cualquiera"],0,"Decreto 36.197: solo personas físicas titulares."],
+["Libreta","Para el alta como permisionario, el seguro debe cubrir…",["RC extracontractual y RC pasajeros (1.500.000 UI por persona)","Solo el vehículo","Solo daños a terceros"],0,"Mínimo 3.000.000 UI por evento."],
+
+/* TAXI Y PLATAFORMAS */
+["Taxi","Durante el turno, el taxímetro debe circular…",["Con la bandera “LIBRE” levantada y descubierta","Con la bandera baja","Con las luces apagadas"],0,"Atento a los pasajeros que lo requieran."],
+["Taxi","¿Se pueden subir perros al vehículo?",["Solo si acompañan a una persona con discapacidad visual","Sí, cualquiera","No, nunca"],0,"Regla del complemento E."],
+["Taxi","¿Cuándo se puede llevar equipaje o bultos?",["Cuando el pasajero viaja en el mismo vehículo","Siempre","Solo en el baúl"],0,"No se transporta carga sin pasajero."],
+["Taxi","Desde Montevideo al aeropuerto, las vías más directas son…",["Camino Carrasco y Av. Italia, o el Anillo Perimetral","Ruta 5 y Ruta 1","Camino Maldonado y Ruta 8"],0,"Pregunta típica del complemento."],
+["Taxi","El permiso de la Intendencia para plataformas exige…",["Empresa unipersonal o superior, no monotributo","Ser monotributista","Sociedad anónima"],0,"Decreto 48/17."]
+];
+
+/* ============================================================
+   2. ARMADO DEL MAZO
+   ============================================================ */
+var ALL = [];
+T.forEach(function(r,i){
+  ALL.push({id:"t"+i, g:r[0], q:r[1], o:r[2], c:r[3], e:r[4]||"", type:"test"});
+});
+DIRS.forEach(function(d,i){
+  ALL.push({id:"d"+i, g:d.g, q:"¿Dónde está " + d.n + "?", a:d.a, type:"dir"});
+});
+var GROUPS = [];
+ALL.forEach(function(x){ if(GROUPS.indexOf(x.g)<0) GROUPS.push(x.g); });
+
+var KEY = "hg_libretaE_v2";
+var S = {known:{}};
+try{ var raw = localStorage.getItem(KEY); if(raw){ var p = JSON.parse(raw); if(p && p.known) S.known = p.known; } }catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function isKnown(q){ return S.known[q.id] === 1; }
+function markKnown(q){ S.known[q.id] = 1; save(); paint(); }
+
+function shuffle(a){
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function pick(arr,n){ return shuffle(arr.slice()).slice(0,n); }
+
+function paint(){
+  var tot = ALL.length, kn = ALL.filter(isKnown).length;
+  var pct = tot ? Math.round(kn/tot*100) : 0;
+  document.getElementById("pNum").textContent = kn + "/" + tot;
+  document.getElementById("pPct").textContent = pct + "%";
+  document.getElementById("pFill").style.width = pct + "%";
+  document.getElementById("resetInfo").textContent =
+    "Sabés " + kn + " de " + tot + " preguntas (" + pct + "%). Te quedan " + (tot-kn) + " por ver.";
+  renderChips();
+  renderCards();
+}
+
+/* ============================================================
+   3. TEST
+   ============================================================ */
+var curGroup = "all";
+var deck = [], pos = 0, answered = false, sessionOk = 0, sessionBad = 0;
+
+function pool(){
+  return ALL.filter(function(q){
+    if(curGroup !== "all" && q.g !== curGroup) return false;
+    return !isKnown(q);
+  });
+}
+function newDeck(){
+  deck = shuffle(pool());
+  pos = 0;
+}
+function chipsHTML(host){
+  var h = '<button class="chip' + (curGroup==="all"?" on":"") + '" data-g="all">Todos (' + ALL.filter(function(q){return !isKnown(q);}).length + ')</button>';
+  GROUPS.forEach(function(g){
+    var n = ALL.filter(function(q){ return q.g===g && !isKnown(q); }).length;
+    h += '<button class="chip' + (curGroup===g?" on":"") + '" data-g="' + g + '">' + g + ' (' + n + ')</button>';
+  });
+  host.innerHTML = h;
+  [].slice.call(host.querySelectorAll("[data-g]")).forEach(function(b){
+    b.onclick = function(){ curGroup = b.getAttribute("data-g"); newDeck(); paint(); draw(); };
+  });
+}
+function renderChips(){ chipsHTML(document.getElementById("grpChips")); }
+
+function draw(){
+  var box = document.getElementById("testBox");
+  var done = document.getElementById("doneBox");
+  if(!deck.length || pos >= deck.length){
+    var resta = pool();
+    if(!resta.length){
+      box.style.display = "none"; done.style.display = "block"; return;
+    }
+    deck = shuffle(resta); pos = 0;
+  }
+  box.style.display = "block"; done.style.display = "none";
+  var q = deck[pos];
+  answered = false;
+  document.getElementById("qGroup").textContent = q.g;
+  document.getElementById("qText").textContent = q.q;
+  var fb = document.getElementById("qFb"); fb.className = "fb"; fb.innerHTML = "";
+  document.getElementById("btnNext").style.display = "none";
+  document.getElementById("btnKnow").disabled = false;
+
+  var opts = document.getElementById("qOpts");
+  var list;
+  if(q.type === "dir"){
+    var others = DIRS.filter(function(d){ return d.a !== q.a; }).map(function(d){ return d.a; });
+    list = shuffle(pick(others,3).concat([q.a]));
+  } else {
+    list = q.o.map(function(txt,i){ return {t:txt, ok:i===q.c}; });
+    shuffle(list);
+  }
+  opts.innerHTML = "";
+  list.forEach(function(item, idx){
+    var txt = (typeof item === "string") ? item : item.t;
+    var ok  = (typeof item === "string") ? item === q.a : item.ok;
+    var b = document.createElement("button");
+    b.className = "opt";
+    b.type = "button";
+    b.innerHTML = '<span class="k">' + "ABCD"[idx] + '</span><span>' + txt + '</span>';
+    b.onclick = function(){ answer(q, b, ok); };
+    opts.appendChild(b);
+  });
+  document.getElementById("mLeft").textContent = deck.length - pos;
+  document.getElementById("mScore").textContent = sessionOk + " ✓ / " + sessionBad + " ✗";
+}
+
+function answer(q, btn, ok){
+  if(answered) return;
+  answered = true;
+  document.getElementById("btnKnow").disabled = true;
+  var btns = [].slice.call(document.querySelectorAll("#qOpts .opt"));
+  btns.forEach(function(b){ b.disabled = true; });
+  var fb = document.getElementById("qFb");
+  var correct = (q.type === "dir") ? q.a : q.o[q.c];
+  if(ok){
+    btn.classList.add("ok"); sessionOk++;
+    fb.className = "fb on good";
+    fb.innerHTML = "<b>✓ Correcto</b>" + (q.type==="dir" ? q.a : (q.e||""));
+    setTimeout(function(){ if(!isKnown(q)){ S.known[q.id]=1; save(); paint(); } }, 900);
+  } else {
+    btn.classList.add("bad"); sessionBad++;
+    btns.forEach(function(b){
+      var txt = b.querySelector("span:last-child").textContent;
+      if(txt === correct){ b.classList.add("ok"); }
+    });
+    fb.className = "fb on bad";
+    fb.innerHTML = "<b>✗ Era otra</b>" + correct + (q.e ? "<small>" + q.e + "</small>" : "");
+  }
+  document.getElementById("mScore").textContent = sessionOk + " ✓ / " + sessionBad + " ✗";
+  document.getElementById("btnNext").style.display = "inline-flex";
+  document.getElementById("btnNext").onclick = function(){ pos++; draw(); };
+}
+
+/* ============================================================
+   4. TARJETAS
+   ============================================================ */
+var cardGroup = "all", onlyPending = true;
+function chipsHTML2(){
+  var host = document.getElementById("cardChips");
+  if(!host) return;
+  var h = '<button class="chip' + (cardGroup==="all"?" on":"") + '" data-cg="all">Todas</button>';
+  GROUPS.forEach(function(g){
+    h += '<button class="chip' + (cardGroup===g?" on":"") + '" data-cg="' + g + '">' + g + '</button>';
+  });
+  host.innerHTML = h;
+  [].slice.call(host.querySelectorAll("[data-cg]")).forEach(function(b){
+    b.onclick = function(){ cardGroup = b.getAttribute("data-cg"); renderCards(); };
+  });
+}
+function renderCards(){
+  var host = document.getElementById("cardsList");
+  if(!host) return;
+  chipsHTML2();
+  var list = ALL.filter(function(q){
+    if(cardGroup !== "all" && q.g !== cardGroup) return false;
+    if(onlyPending && isKnown(q)) return false;
+    return true;
+  });
+  if(!list.length){
+    host.innerHTML = '<div class="card empty"><span class="big">✅</span>No queda nada pendiente acá.</div>';
+    return;
+  }
+  host.innerHTML = list.map(function(q){
+    var a = q.type === "dir" ? q.a : q.o[q.c];
+    return '<div class="fcard" data-id="' + q.id + '">'
+      + '<span class="tag">' + q.g + '</span>'
+      + '<div class="fq">' + q.q + '</div>'
+      + '<div class="fa">' + a + (q.e ? '<br><small style="color:#6b7789">' + q.e + '</small>' : '') + '</div>'
+      + '<div class="fops">'
+      + '<button class="btn ghost" data-act="toggle">Ver respuesta</button>'
+      + '<button class="btn primary" data-act="know">Me la sé</button>'
+      + '</div></div>';
+  }).join("");
+  [].slice.call(host.querySelectorAll(".fcard")).forEach(function(card){
+    var id = card.getAttribute("data-id");
+    var q = ALL.filter(function(x){ return x.id===id; })[0];
+    card.querySelector('[data-act="toggle"]').onclick = function(ev){
+      ev.stopPropagation();
+      card.classList.toggle("open");
+      this.textContent = card.classList.contains("open") ? "Ocultar" : "Ver respuesta";
+    };
+    card.querySelector('[data-act="know"]').onclick = function(ev){
+      ev.stopPropagation();
+      markKnown(q);
+    };
+    card.onclick = function(){ card.querySelector('[data-act="toggle"]').click(); };
+  });
+}
+
+/* ============================================================
+   5. NAVEGACIÓN Y ARRANQUE
+   ============================================================ */
+[].slice.call(document.querySelectorAll(".tab")).forEach(function(t){
+  t.onclick = function(){
+    [].slice.call(document.querySelectorAll(".tab")).forEach(function(x){ x.classList.remove("on"); });
+    t.classList.add("on");
+    [].slice.call(document.querySelectorAll(".view")).forEach(function(v){ v.classList.remove("on"); });
+    document.getElementById(t.getAttribute("data-v")).classList.add("on");
+    window.scrollTo({top:0,behavior:"smooth"});
+  };
+});
+
+document.getElementById("btnKnow").onclick = function(){
+  var q = deck[pos]; if(!q) return;
+  markKnown(q); pos++; draw();
+};
+document.getElementById("btnSeeAll").onclick = function(){
+  Object.keys(S.known).forEach(function(k){ delete S.known[k]; });
+  save(); newDeck(); paint(); draw();
+};
+document.getElementById("btnOnlyPending").onclick = function(){
+  onlyPending = !onlyPending;
+  this.textContent = "Solo pendientes: " + (onlyPending ? "sí" : "no");
+  renderCards();
+};
+document.getElementById("btnExpandAll").onclick = function(){
+  var cards = [].slice.call(document.querySelectorAll("#cardsList .fcard"));
+  var anyClosed = cards.some(function(c){ return !c.classList.contains("open"); });
+  cards.forEach(function(c){
+    c.classList.toggle("open", anyClosed);
+    c.querySelector('[data-act="toggle"]').textContent = anyClosed ? "Ocultar" : "Ver respuesta";
+  });
+};
+document.getElementById("btnReset").onclick = function(){
+  if(confirm("¿Borrar todo el progreso? No se puede deshacer.")){
+    S.known = {}; save(); newDeck(); paint(); draw();
+  }
+};
+document.getElementById("btnSpeak").onclick = function(){
+  if(!("speechSynthesis" in window)){ alert("Este navegador no tiene lector de voz."); return; }
+  var q = deck[pos]; if(!q) return;
+  var txt = q.q + ". Respuesta: " + (q.type==="dir" ? q.a : q.o[q.c]);
+  try{ speechSynthesis.cancel(); }catch(e){}
+  var u = new SpeechSynthesisUtterance(txt);
+  u.lang = "es-UY"; u.rate = 0.95;
+  speechSynthesis.speak(u);
+};
+
+newDeck();
+paint();
+draw();
+</script>
+</body>
+</html>
